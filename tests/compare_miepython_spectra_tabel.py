@@ -16,24 +16,33 @@ It was calculated using the same refractive index file (interpolated in a simila
 The producing plot in the script show how the `miepython` package is cabable of repoducing spectra as expected.
 
 @author: william.mcm.p
+
+Modified on December 14 2026 -- Sorry for the MIA - Alex
 """
 
 
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 # miepython estimation
-mie_python_path = 'test_sca_amor_silicon_Pierce_1972.csv'        
+mie_python_path = Path(__file__).parent / 'test_sca_amor_silicon_Pierce_1972.csv'
 miepython_df = pd.read_csv(mie_python_path, index_col=0)
 miepython_df.columns = miepython_df.columns.astype(float) *1e3  # in nm
 miepython_df.index = miepython_df.index.astype(float) # in nm
 
 # William Scat. reference spectra
-w_sca_path = 'silicon_σsca - [400 - 900 nm] - Air - amorphous - Pierce 1972.csv'    
+w_sca_path = Path(__file__).parent / 'silicon_σsca - [400 - 900 nm] - Air - amorphous - Pierce 1972.csv'
 w_sca_df = pd.read_csv(w_sca_path, index_col=0)
 w_sca_df.columns = w_sca_df.columns.astype(float) # in nm
 w_sca_df.index = w_sca_df.index.astype(float)   # in nm
+
+# NEW -- PyMieScatt estimation
+ps_sca_path = Path(__file__).parent / 'pymiescatt_sca_amor_silicon_Pierce_1972.csv'
+ps_sca_df = pd.read_csv(ps_sca_path, index_col=0)
+ps_sca_df.columns = ps_sca_df.columns.astype(float) # in nm
+ps_sca_df.index = ps_sca_df.index.astype(float)   # in nm
 
 #  --------------------------------------
 #  -- Plot 1: Specific radii compare --
@@ -45,6 +54,7 @@ t_cross_section = (np.pi * (radius*1e-16)) # could be the wrong scale
 fig, ax = plt.subplots(1)
 ax.plot(w_sca_df.index, w_sca_df[float(radius)]/t_cross_section, label='William')
 ax.plot(miepython_df.index, miepython_df[float(radius)], label='miepython')
+ax.plot(ps_sca_df.index, ps_sca_df[float(radius)], label='PyMieScatt')
 
 ax.legend()
 ax.set_xlabel("Wavelength (nm)")
@@ -59,13 +69,13 @@ fig.show()
 #  -- Plot 2: RMS between miepython and w_scat --
 #  ----------------------------------------------
 
-radius_values = w_sca_df.columns.astype(float)
+radius_values = ps_sca_df.columns.astype(float)
 scaling_factors = 1.0 / (np.pi * (radius_values * 1e-16))
-df1_scaled = w_sca_df.multiply(scaling_factors, axis="columns")
+df1_scaled = wps_sca_df.multiply(scaling_factors, axis="columns")
 
 # Aligning for common wl and radii
-common_wl = df1_scaled.index.intersection(miepython_df.index)
-common_radii = df1_scaled.columns.intersection(miepython_df.columns)
+common_wl = df1_scaled.index.intersection(ps_sca_df.index)
+common_radii = df1_scaled.columns.intersection(ps_sca_df.columns)
 
 wl_min, wl_max = common_wl.min(), common_wl.max()
 rad_min, rad_max = common_radii.min(), common_radii.max()
