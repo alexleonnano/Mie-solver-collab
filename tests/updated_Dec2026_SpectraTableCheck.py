@@ -41,19 +41,20 @@ n, k = interp.wvl_interpolation(wl,
                                 )
 
 radius_range = np.arange(0,150, 5) * 1e-3 # in microns
-m = n - 1.0j * k # complex refrative index
-
-aDF = pd.DataFrame({"Wavelength / Radius (nm)": wl * 1e3})
 
 # MiePython
+m = n - 1.0j * k # complex refrative index
+
+aDF = pd.DataFrame({"Wavelength / Radius (nm)": np.round(wl*1e3, 6)})
+
 for radii in radius_range:
 
     x = 2 * np.pi * radii / wl
     qext, qsca, qback, g = mie.efficiencies_mx(m, x)
 
-    aDF[radii] = qsca
+    aDF[round(radii*1e3, 6)] = qsca
 
-#aDF.to_csv("tests/miepython_sca_amor_silicon_Pierce_1972.csv", index=False)
+aDF.to_csv("tests/miepython_sca_amor_silicon_Pierce_1972.csv", index=False)
 
 # PyMieScatt
 # Differences
@@ -62,12 +63,13 @@ for radii in radius_range:
 
 mm = n + 1.0j * k
 
-psDF = pd.DataFrame({"Wavelength / Radius (nm)": wl * 1e3})
+psDF = pd.DataFrame({"Wavelength / Radius (nm)": np.round(wl*1e3, 6)})
+
 for radii in radius_range:
     d = 2 * radii   # PyMieScatt uses diameter for calculations
-    _, qext, qsca, qabs, g, qpr, qback, qratio = ps.MieQ_withWavelengthRange(mm, d, wavelengthRange = wl)
+    _, qext, qsca, qabs, g, qpr, qback, qratio = ps.MieQ_withWavelengthRange(mm, d, nMedium = 1.003, wavelengthRange = wl)
 
-    aDF[radii] = qsca
+    psDF[round(radii*1e3, 6)] = qsca
 
 psDF.to_csv("tests/pymiescatt_sca_amor_silicon_Pierce_1972.csv", index = False)
 
