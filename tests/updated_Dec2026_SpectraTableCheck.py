@@ -67,7 +67,7 @@ psDF = pd.DataFrame({"Wavelength / Radius (nm)": np.round(wl*1e3, 6)})
 
 for radii in radius_range:
     d = 2 * radii   # PyMieScatt uses diameter for calculations
-    _, qext, qsca, qabs, g, qpr, qback, qratio = ps.MieQ_withWavelengthRange(mm, d, nMedium = 1.003, wavelengthRange = wl)
+    _, qext, qsca, qabs, g, qpr, qback, qratio = ps.MieQ_withWavelengthRange(mm, d, nMedium = 1.0003, wavelengthRange = wl)
 
     psDF[round(radii*1e3, 6)] = qsca
 
